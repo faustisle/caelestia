@@ -2,33 +2,32 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Caelestia.Config
-import Caelestia.I18n
 import qs.components
 import qs.services
 
 Item {
     id: root
 
-    required property real centerScale
+    required property real uiScale
 
-    readonly property real sizeFactor: Theme.fluent ? 0.72 : 1
-    readonly property real colonGap: Tokens.spacing.extraSmall
-    readonly property font colonFont: Tokens.font.headline.builders.large.scale(7 * root.centerScale * root.sizeFactor).weight(Font.Light).width(30).build()
+    readonly property font digitFont: Tokens.font.headline.builders.large.scale(12.5 * root.uiScale).weight(Font.Bold).build()
+    readonly property real gap: Math.round(hourMetrics.tightBoundingRect.height * 0.22)
 
-    function calcTopOff(metrics: TextMetrics): real {
+    function topOff(metrics: TextMetrics): real {
         return metrics.tightBoundingRect.y - metrics.boundingRect.y;
     }
 
-    implicitWidth: hours.implicitWidth + colonGap + colonMetrics.tightBoundingRect.width + colonGap + minutes.implicitWidth
-    implicitHeight: hourMetrics.tightBoundingRect.height
+    implicitWidth: Math.max(hourMetrics.tightBoundingRect.width, minuteMetrics.tightBoundingRect.width)
+    implicitHeight: hourMetrics.tightBoundingRect.height + root.gap + minuteMetrics.tightBoundingRect.height
 
     StyledText {
         id: hours
 
-        y: -root.calcTopOff(hourMetrics)
+        y: -root.topOff(hourMetrics)
+
         text: Time.hourStr
-        color: Colours.palette.m3primary
-        font: Tokens.font.headline.builders.large.scale(7 * root.centerScale * root.sizeFactor).weight(Font.Light).width(30).build()
+        color: Colours.palette.m3onSurface
+        font: root.digitFont
 
         TextMetrics {
             id: hourMetrics
@@ -39,85 +38,19 @@ Item {
     }
 
     StyledText {
-        id: colon
-
-        x: hours.implicitWidth + root.colonGap
-        y: (root.implicitHeight - colonMetrics.tightBoundingRect.height) / 2
-        width: colonMetrics.tightBoundingRect.width
-        height: colonMetrics.tightBoundingRect.height
-
-        text: ":"
-        color: Colours.palette.m3onSurface
-        font: root.colonFont
-
-        transform: Translate {
-            x: -colonMetrics.tightBoundingRect.x
-            y: -root.calcTopOff(colonMetrics)
-        }
-
-        TextMetrics {
-            id: colonMetrics
-
-            text: colon.text
-            font: colon.font
-        }
-    }
-
-    StyledText {
         id: minutes
 
-        anchors.right: parent.right
-        y: -root.calcTopOff(minuteMetrics)
+        y: hourMetrics.tightBoundingRect.height + root.gap - root.topOff(minuteMetrics)
 
         text: Time.minuteStr
-        color: Colours.palette.m3secondary
-        font: Tokens.font.headline.builders.large.scale((Units.twelveHourClock ? 3.8 : 7) * root.centerScale * root.sizeFactor).weight(Font.Light).width(30).build()
+        color: Colours.palette.m3primary
+        font: root.digitFont
 
         TextMetrics {
             id: minuteMetrics
 
             text: minutes.text
             font: minutes.font
-        }
-    }
-
-    Loader {
-        anchors.left: minutes.left
-        anchors.leftMargin: minuteMetrics.tightBoundingRect.x
-        y: hourMetrics.tightBoundingRect.height - implicitHeight
-
-        active: Units.twelveHourClock
-        asynchronous: true
-
-        sourceComponent: StyledRect {
-            color: Colours.tPalette.m3surfaceContainerHigh
-            radius: Tokens.rounding.large
-
-            implicitWidth: minuteMetrics.tightBoundingRect.width
-            implicitHeight: amPmMetrics.tightBoundingRect.height + Tokens.padding.large * 2
-
-            StyledText {
-                id: amPm
-
-                anchors.centerIn: parent
-                width: amPmMetrics.tightBoundingRect.width
-                height: amPmMetrics.tightBoundingRect.height
-                transform: Translate {
-                    x: -amPmMetrics.tightBoundingRect.x
-                    y: -root.calcTopOff(amPmMetrics)
-                }
-
-                text: Time.amPmStr
-                color: Colours.palette.m3onSurface
-                font: Tokens.font.headline.builders.small.scale(2 * root.centerScale * root.sizeFactor).weight(Font.Light).width(30).build()
-
-                TextMetrics {
-                    id: amPmMetrics
-
-                    text: amPm.text
-                    font: amPm.font
-                }
-            }
         }
     }
 }

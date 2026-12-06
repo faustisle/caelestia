@@ -15,6 +15,8 @@ StyledRect {
     required property int centerWidth
     required property var lock
 
+    property string placeholderText
+
     implicitWidth: {
         const w = centerWidth * 0.8;
         return lock.pam.buffer ? w : Math.min(w, inputField.placeholderWidth + iconWrapper.implicitWidth + enterButton.implicitWidth + input.spacing * 2 + Tokens.padding.medium * 2);
@@ -127,6 +129,7 @@ StyledRect {
             Layout.fillHeight: true
 
             centerScale: root.centerScale
+            placeholderText: root.placeholderText
             pam: root.lock.pam
         }
 

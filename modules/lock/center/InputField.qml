@@ -16,6 +16,7 @@ Item {
     required property Pam pam
     readonly property alias placeholder: placeholder
     readonly property alias placeholderWidth: nonAnimPlaceholder.width
+    property string placeholderText
     property string buffer
     property bool showPassword
     readonly property list<int> shapeQueue: {
@@ -55,7 +56,7 @@ Item {
                 return Tr.tr("Scanning face...");
             if (root.pam.state === Pam.MaxTries)
                 return Tr.tr("Max tries reached");
-            return Tr.tr("Enter your password");
+            return root.placeholderText || Tr.tr("Enter your password");
         }
         font: placeholder.font
     }

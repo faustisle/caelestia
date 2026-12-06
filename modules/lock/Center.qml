@@ -1,6 +1,5 @@
 import "center"
 import QtQuick
-import QtQuick.Layouts
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -9,45 +8,23 @@ Item {
     id: root
 
     required property var lock
-    readonly property real centerScale: Math.min(1, (lock.screen?.height ?? 1080) / 1080)
-    readonly property int centerWidth: Tokens.sizes.lock.centerWidth * centerScale
+    readonly property real uiScale: Math.max(0.6, Math.min(1.6, height / 1080))
 
-    Layout.preferredWidth: centerWidth
-    Layout.fillWidth: true
-    Layout.fillHeight: true
-
-    ColumnLayout {
-        id: main
-
-        anchors.centerIn: parent
-        spacing: Tokens.spacing.largeIncreased
+    Column {
+        anchors.left: parent.left
+        anchors.leftMargin: parent.width * 0.33
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -parent.height * 0.04
+        spacing: Math.round(parent.height * 0.035)
 
         Clock {
-            Layout.alignment: Qt.AlignHCenter
-            centerScale: root.centerScale
+            uiScale: root.uiScale
         }
 
         StyledText {
-            Layout.alignment: Qt.AlignHCenter
-
-            text: Time.format("dddd • MMMM dd").toUpperCase()
+            text: Time.format("dddd, d MMMM")
             color: Colours.palette.m3onSurface
-            font: Tokens.font.title.builders.medium.weight(Font.DemiBold).scale(Theme.fluent ? 0.9 : 1).build()
+            font: Tokens.font.title.builders.medium.weight(Font.Bold).scale(1.5 * root.uiScale).build()
         }
-
-        PasswordInput {
-            Layout.alignment: Qt.AlignHCenter
-            centerScale: Math.max(0.8, root.centerScale)
-            centerWidth: root.centerWidth
-            lock: root.lock
-        }
-    }
-
-    StateMessage {
-        anchors.top: main.bottom
-        anchors.topMargin: Tokens.spacing.largeIncreased
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: parent.width
-        pam: root.lock.pam
     }
 }
