@@ -38,54 +38,19 @@ Item {
             anchors.verticalCenterOffset: -parent.height * 0.02
             spacing: Tokens.spacing.medium * root.uiScale
 
-            StyledRect {
-                Layout.alignment: Qt.AlignHCenter
-
-                implicitWidth: greeting.implicitWidth + Tokens.padding.large * 2 * root.uiScale
-                implicitHeight: greeting.implicitHeight + Tokens.padding.medium * 2 * root.uiScale
-                radius: Tokens.rounding.full
-                color: Colours.tPalette.m3surfaceContainer
-                border.width: Theme.borderWidth
-                border.color: Theme.borderColour
-
-                RowLayout {
-                    id: greeting
-
-                    anchors.centerIn: parent
-                    spacing: Tokens.spacing.small * root.uiScale
-
-                    MaterialIcon {
-                        text: "waving_hand"
-                        color: Colours.palette.m3primary
-                        fontStyle: Tokens.font.icon.builders.medium.scale(root.uiScale * 1.4).build()
-                    }
-
-                    StyledText {
-                        text: Tr.tr("Hiya, %1").arg(root.userName)
-                        color: Colours.palette.m3onSurface
-                        font: Tokens.font.body.builders.medium.scale(root.uiScale * 1.4).build()
-                    }
-                }
-            }
-
-            Item {
-                Layout.preferredHeight: Tokens.spacing.extraLargeIncreased * root.uiScale
-                Layout.preferredWidth: 1
-            }
-
             StyledText {
                 Layout.alignment: Qt.AlignHCenter
 
                 text: root.userName
                 color: Colours.palette.m3onSurface
-                font: Tokens.font.title.builders.medium.weight(Font.Bold).scale(1.15 * root.uiScale).build()
+                font: Tokens.font.title.builders.medium.weight(Font.Bold).scale(root.uiScale).build()
             }
 
             PasswordInput {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: root.fieldWidth
 
-                centerScale: root.uiScale * 1.35
+                centerScale: root.uiScale * 1.15
                 centerWidth: Math.round(root.fieldWidth / 0.8)
                 placeholderText: Tr.tr("Password")
                 lock: root.lock
@@ -104,7 +69,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(Tokens.padding.large * root.uiScale)
 
-            uiScale: root.uiScale * 1.35
+            uiScale: root.uiScale * 1.1
         }
     }
 }

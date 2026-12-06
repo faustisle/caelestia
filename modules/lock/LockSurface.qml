@@ -89,48 +89,36 @@ WlSessionLockSurface {
         anchors.fill: parent
         opacity: 0
 
-        Loader {
-            anchors.fill: parent
-            sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : screencopyBackground
-        }
-
-        // The right half repeats the background at a fraction of the resolution and
-        // blurs it, so the split costs a small texture instead of a second full-size
-        // blur pass.
+        // One capture for the whole screen, blurred through a low-resolution layer.
+        // The right half is then darkened on top with a hard split edge.
         Item {
-            id: rightPanel
-
-            anchors.right: parent.right
-            anchors.top: parent.top
-            width: parent.width / 2
-            height: parent.height
-            clip: true
+            anchors.fill: parent
 
             layer.enabled: true
             layer.smooth: true
             layer.format: ShaderEffectSource.RGBA16F
-            layer.textureSize: Qt.size(Math.max(1, Math.round(width * 0.5)), Math.max(1, Math.round(height * 0.5)))
+            layer.textureSize: Qt.size(Math.max(1, Math.round(width * 0.4)), Math.max(1, Math.round(height * 0.4)))
             layer.effect: MultiEffect {
                 autoPaddingEnabled: false
                 blurEnabled: true
-                blur: 1
-                blurMax: 40
+                blur: 0.7
+                blurMax: 64
                 blurMultiplier: 1
             }
 
             Loader {
-                x: -rightPanel.width
-                width: background.width
-                height: background.height
-
+                anchors.fill: parent
                 sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : screencopyBackground
             }
         }
 
         Rectangle {
-            anchors.fill: rightPanel
+            anchors.right: parent.right
+            anchors.top: parent.top
+            width: parent.width / 2
+            height: parent.height
             color: Colours.palette.m3scrim
-            opacity: 0.45
+            opacity: 0.6
         }
     }
 
