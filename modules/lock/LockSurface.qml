@@ -118,7 +118,7 @@ WlSessionLockSurface {
             width: parent.width / 2
             height: parent.height
             color: Colours.palette.m3scrim
-            opacity: 0.6
+            opacity: 0.85
         }
     }
 
