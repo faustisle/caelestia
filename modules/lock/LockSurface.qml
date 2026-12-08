@@ -87,36 +87,41 @@ WlSessionLockSurface {
         anchors.fill: parent
         opacity: 0
 
-        // One capture for the whole screen, blurred through a low-resolution layer.
-        // The right half is then darkened on top with a hard split edge.
+        // The inner layer blurs the whole wallpaper. The outer layer then
+        // darkens the right half and dithers it at the final 8-bit output, so
+        // the dark gradient can no longer band.
         Item {
             anchors.fill: parent
 
             layer.enabled: true
             layer.smooth: true
             layer.format: ShaderEffectSource.RGBA16F
-            layer.textureSize: Qt.size(Math.max(1, Math.round(width * 0.4)), Math.max(1, Math.round(height * 0.4)))
-            layer.effect: MultiEffect {
-                autoPaddingEnabled: false
-                blurEnabled: true
-                blur: 0.7
-                blurMax: 64
-                blurMultiplier: 1
+            layer.effect: ShaderEffect {
+                property variant source
+                property real amount: 0.85
+
+                fragmentShader: Qt.resolvedUrl("lock-dither.frag.qsb")
             }
 
-            Loader {
+            Item {
                 anchors.fill: parent
-                sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : screencopyBackground
-            }
-        }
 
-        Rectangle {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            width: parent.width / 2
-            height: parent.height
-            color: Colours.palette.m3scrim
-            opacity: 0.85
+                layer.enabled: true
+                layer.smooth: true
+                layer.format: ShaderEffectSource.RGBA16F
+                layer.effect: MultiEffect {
+                    autoPaddingEnabled: false
+                    blurEnabled: true
+                    blur: 1
+                    blurMax: 64
+                    blurMultiplier: 1
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    sourceComponent: Config.lock.useWallpaper ? wallpaperBackground : screencopyBackground
+                }
+            }
         }
     }
 
