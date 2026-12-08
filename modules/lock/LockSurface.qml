@@ -99,6 +99,7 @@ WlSessionLockSurface {
             layer.effect: ShaderEffect {
                 property variant source
                 property real amount: 0.85
+                property real dim: 0.12
 
                 fragmentShader: Qt.resolvedUrl("lock-dither.frag.qsb")
             }
