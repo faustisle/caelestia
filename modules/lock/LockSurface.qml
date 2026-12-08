@@ -4,8 +4,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell.Wayland
 import Caelestia.Config
-import Caelestia.Multimedia
-import Caelestia.State
 import qs.components
 import qs.services
 
@@ -147,9 +145,14 @@ WlSessionLockSurface {
     Component {
         id: wallpaperBackground
 
-        Visual {
+        Image {
+            anchors.fill: parent
+
             source: Wallpapers.current
-            playing: PersistentState.wallpaperPlaying
+            sourceSize.width: root.screen?.width ?? 1920
+            sourceSize.height: root.screen?.height ?? 1080
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
         }
     }
 }
