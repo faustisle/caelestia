@@ -2,10 +2,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Services.Mpris
 import Caelestia.State
 
 Scope {
     id: root
+
+    readonly property bool mediaPlaying: Mpris.players.values.some(p => p.isPlaying)
 
     Connections {
         function onInhibitIdleChanged(): void {
@@ -17,7 +20,7 @@ Scope {
     }
 
     IdleInhibitor {
-        enabled: RuntimeState.inhibitIdle
+        enabled: RuntimeState.inhibitIdle || root.mediaPlaying
         window: PanelWindow {
             implicitWidth: 0
             implicitHeight: 0
@@ -29,6 +32,10 @@ Scope {
     IpcHandler {
         function isEnabled(): bool {
             return RuntimeState.inhibitIdle;
+        }
+
+        function isMediaPlaying(): bool {
+            return root.mediaPlaying;
         }
 
         function toggle(): void {
