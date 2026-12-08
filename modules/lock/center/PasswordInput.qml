@@ -16,6 +16,7 @@ StyledRect {
     required property var lock
 
     property string placeholderText
+    property bool ignoreWakeKey: false
 
     implicitWidth: {
         const w = centerWidth * 0.8;
@@ -36,6 +37,12 @@ StyledRect {
         if (root.lock.unlocking)
             return;
 
+        // The key that wakes a blanked display must not land in the password.
+        if (ShellState.screenBlanked || root.ignoreWakeKey) {
+            event.accepted = true;
+            return;
+        }
+
         if (event.key === Qt.Key_Enter || event.key === Qt.Key_Return)
             inputField.placeholder.animate = false;
 
@@ -49,7 +56,10 @@ StyledRect {
     StateLayer {
         hoverEnabled: false
         cursorShape: Qt.IBeamCursor
-        onClicked: parent.forceActiveFocus()
+        onClicked: {
+            root.ignoreWakeKey = false;
+            parent.forceActiveFocus();
+        }
     }
 
     RowLayout {
@@ -186,5 +196,26 @@ StyledRect {
                 }
             }
         }
+    }
+
+    Connections {
+        function onScreenBlankedChanged(): void {
+            if (ShellState.screenBlanked) {
+                root.lock.pam.buffer = "";
+                root.ignoreWakeKey = false;
+            } else {
+                root.ignoreWakeKey = true;
+                wakeGuard.restart();
+            }
+        }
+
+        target: ShellState
+    }
+
+    Timer {
+        id: wakeGuard
+
+        interval: 250
+        onTriggered: root.ignoreWakeKey = false
     }
 }

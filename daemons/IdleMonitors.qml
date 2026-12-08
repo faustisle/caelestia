@@ -28,8 +28,14 @@ Scope {
             lock.lock.locked = true;
         else if (action === "unlock")
             lock.lock.locked = false;
-        else if (typeof action === "string")
-            Hypr.dispatch(Hypr.usingLua && ["dpms off", "dpms on"].includes(action) ? `hl.dsp.dpms({ action = "${action === "dpms off" ? "disable" : "enable"}" })` : action);
+        else if (action === "dpms off") {
+            ShellState.screenBlanked = true;
+            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.dpms({ action = "disable" })` : action);
+        } else if (action === "dpms on") {
+            ShellState.screenBlanked = false;
+            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.dpms({ action = "enable" })` : action);
+        } else if (typeof action === "string")
+            Hypr.dispatch(action);
         else if (!SessionManager.exec(action))
             Quickshell.execDetached(action);
     }

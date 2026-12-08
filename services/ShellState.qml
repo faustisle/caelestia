@@ -8,6 +8,7 @@ import qs.services
 
 Singleton {
     property ShellRoot shellRoot
+    property bool screenBlanked: false
 
     function anyQuickSettingsOpen(): bool {
         return states.instances.some(s => s.utilities);
