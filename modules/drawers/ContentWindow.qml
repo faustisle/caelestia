@@ -250,8 +250,10 @@ StyledWindow {
         PanelBg {
             id: popoutBg
 
-            // Extra extent to prevent axis movement deformation partially detaching panel from bar
-            property real extraExtent: panels.popouts.isDetached ? 0 : 0.2
+            // Extra extent to prevent axis movement deformation partially detaching panel from bar.
+            // Fluent uses a standalone card, so extending it under the bar just
+            // shows its outline through the transparent panel.
+            property real extraExtent: panels.popouts.isDetached || Theme.fluent ? 0 : 0.2
             // Once fully closed, stop merging with the bar so blob smoothing cannot leave a residual bump.
             // Keep merging while the spring is still settling so the bounce is preserved.
             readonly property bool fullyClosed: !panels.popouts.hasCurrent && !panels.popouts.isDetached && panels.popoutsWrapper.offsetScale >= 0.999

@@ -80,7 +80,6 @@ Item {
 
         anchors.fill: parent
         visible: root.spotlight
-        opacity: Colours.tPalette.m3surface.a
 
         StyledRect {
             anchors.fill: parent

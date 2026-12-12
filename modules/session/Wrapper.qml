@@ -29,7 +29,6 @@ Item {
         id: background
 
         anchors.fill: parent
-        opacity: Colours.tPalette.m3surface.a
 
         // Only the background goes through an offscreen layer for the shadow.
         // Keeping the content out of it avoids resampling the text and icons at

@@ -37,23 +37,11 @@ Singleton {
         return Math.sqrt(0.299 * (c.r ** 2) + 0.587 * (c.g ** 2) + 0.114 * (c.b ** 2));
     }
 
-    function alterColour(c: color, a: real, layer: int): color {
-        const luminance = getLuminance(c);
-
-        const offset = (!light || layer == 1 ? 1 : -layer / 2) * (light ? 0.2 : 0.3) * (1 - transparency.base) * (1 + wallLuminance * (light ? (layer == 1 ? 3 : 1) : 2.5));
-        const scale = (luminance + offset) / luminance;
-        const r = Math.max(0, Math.min(1, c.r * scale));
-        const g = Math.max(0, Math.min(1, c.g * scale));
-        const b = Math.max(0, Math.min(1, c.b * scale));
-
-        return Qt.rgba(r, g, b, a);
-    }
-
     function layer(c: color, layer: var): color {
         if (!transparency.enabled)
             return c;
 
-        return layer === 0 ? Qt.alpha(c, transparency.base) : alterColour(c, transparency.layers, layer ?? 1);
+        return Qt.alpha(c, layer === 0 ? transparency.base : transparency.layers);
     }
 
     function on(c: color): color {
@@ -96,16 +84,16 @@ Singleton {
             m3neutral_paletteKeyColor: panel("#8a8a8a"),
             m3neutral_variant_paletteKeyColor: panel("#d6d6d6")
         } : {
-            m3background: panel("#121212"),
-            m3surface: panel("#121212"),
-            m3surfaceDim: panel("#0a0a0a"),
-            m3surfaceBright: panel("#1c1c1c"),
-            m3surfaceContainerLowest: panel("#0e0e0e"),
-            m3surfaceContainerLow: panel("#121212"),
-            m3surfaceContainer: surface("#0a0a0a"),
-            m3surfaceContainerHigh: surface("#0e0e0e"),
-            m3surfaceContainerHighest: surface("#121212"),
-            m3surfaceVariant: surface("#121212"),
+            m3background: panel("#060606"),
+            m3surface: panel("#060606"),
+            m3surfaceDim: panel("#000000"),
+            m3surfaceBright: panel("#101010"),
+            m3surfaceContainerLowest: panel("#040404"),
+            m3surfaceContainerLow: panel("#060606"),
+            m3surfaceContainer: surface("#040404"),
+            m3surfaceContainerHigh: surface("#080808"),
+            m3surfaceContainerHighest: surface("#0a0a0a"),
+            m3surfaceVariant: surface("#0a0a0a"),
             m3inverseSurface: panel("#f3f3f3"),
             m3neutral_paletteKeyColor: panel("#8a8a8a"),
             m3neutral_variant_paletteKeyColor: panel("#3d3d3d")
@@ -199,7 +187,21 @@ Singleton {
             rule = "keyword layerrule %1 %2, match:namespace caelestia-drawers";
             trEnabled = transparency.enabled ? 1 : 0;
         }
-        Hypr.extras.batchMessage([rule.arg("blur").arg(trEnabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03))]);
+
+        const messages = [rule.arg("blur").arg(trEnabled), rule.arg("ignore_alpha").arg(Math.max(0, transparency.base - 0.03))];
+
+        // Layer blur is gated by the compositor's global blur switch, which is
+        // off by default. Turn it on for the shell layer while transparency is
+        // enabled, with a heavier radius than the usual config default.
+        if (Hypr.usingLua) {
+            messages.push(`eval hl.config({ decoration = { blur = { enabled = ${trEnabled}, size = 10, passes = 3 } } })`);
+        } else {
+            messages.push(`keyword decoration:blur:enabled ${trEnabled}`);
+            messages.push("keyword decoration:blur:size 10");
+            messages.push("keyword decoration:blur:passes 3");
+        }
+
+        Hypr.extras.batchMessage(messages);
     }
 
     function requestReloadHyprRules(): void {
@@ -280,13 +282,13 @@ Singleton {
     }
 
     component M3TPalette: QtObject {
-        readonly property color m3primary_paletteKeyColor: root.layer(root.palette.m3primary_paletteKeyColor)
-        readonly property color m3secondary_paletteKeyColor: root.layer(root.palette.m3secondary_paletteKeyColor)
-        readonly property color m3tertiary_paletteKeyColor: root.layer(root.palette.m3tertiary_paletteKeyColor)
-        readonly property color m3neutral_paletteKeyColor: root.layer(root.palette.m3neutral_paletteKeyColor)
-        readonly property color m3neutral_variant_paletteKeyColor: root.layer(root.palette.m3neutral_variant_paletteKeyColor)
+        readonly property color m3primary_paletteKeyColor: root.palette.m3primary_paletteKeyColor
+        readonly property color m3secondary_paletteKeyColor: root.palette.m3secondary_paletteKeyColor
+        readonly property color m3tertiary_paletteKeyColor: root.palette.m3tertiary_paletteKeyColor
+        readonly property color m3neutral_paletteKeyColor: root.palette.m3neutral_paletteKeyColor
+        readonly property color m3neutral_variant_paletteKeyColor: root.palette.m3neutral_variant_paletteKeyColor
         readonly property color m3background: root.layer(root.palette.m3background, 0)
-        readonly property color m3onBackground: root.layer(root.palette.m3onBackground)
+        readonly property color m3onBackground: root.palette.m3onBackground
         readonly property color m3surface: root.layer(root.palette.m3surface, 0)
         readonly property color m3surfaceDim: root.layer(root.palette.m3surfaceDim, 0)
         readonly property color m3surfaceBright: root.layer(root.palette.m3surfaceBright, 0)
@@ -295,49 +297,49 @@ Singleton {
         readonly property color m3surfaceContainer: root.layer(root.palette.m3surfaceContainer)
         readonly property color m3surfaceContainerHigh: root.layer(root.palette.m3surfaceContainerHigh)
         readonly property color m3surfaceContainerHighest: root.layer(root.palette.m3surfaceContainerHighest)
-        readonly property color m3onSurface: root.layer(root.palette.m3onSurface)
+        readonly property color m3onSurface: root.palette.m3onSurface
         readonly property color m3surfaceVariant: root.layer(root.palette.m3surfaceVariant, 0)
-        readonly property color m3onSurfaceVariant: root.layer(root.palette.m3onSurfaceVariant)
+        readonly property color m3onSurfaceVariant: root.palette.m3onSurfaceVariant
         readonly property color m3inverseSurface: root.layer(root.palette.m3inverseSurface, 0)
-        readonly property color m3inverseOnSurface: root.layer(root.palette.m3inverseOnSurface)
-        readonly property color m3outline: root.layer(root.palette.m3outline)
-        readonly property color m3outlineVariant: root.layer(root.palette.m3outlineVariant)
-        readonly property color m3shadow: root.layer(root.palette.m3shadow)
-        readonly property color m3scrim: root.layer(root.palette.m3scrim)
-        readonly property color m3surfaceTint: root.layer(root.palette.m3surfaceTint)
-        readonly property color m3primary: root.layer(root.palette.m3primary)
-        readonly property color m3onPrimary: root.layer(root.palette.m3onPrimary)
-        readonly property color m3primaryContainer: root.layer(root.palette.m3primaryContainer)
-        readonly property color m3onPrimaryContainer: root.layer(root.palette.m3onPrimaryContainer)
-        readonly property color m3inversePrimary: root.layer(root.palette.m3inversePrimary)
-        readonly property color m3secondary: root.layer(root.palette.m3secondary)
-        readonly property color m3onSecondary: root.layer(root.palette.m3onSecondary)
-        readonly property color m3secondaryContainer: root.layer(root.palette.m3secondaryContainer)
-        readonly property color m3onSecondaryContainer: root.layer(root.palette.m3onSecondaryContainer)
-        readonly property color m3tertiary: root.layer(root.palette.m3tertiary)
-        readonly property color m3onTertiary: root.layer(root.palette.m3onTertiary)
-        readonly property color m3tertiaryContainer: root.layer(root.palette.m3tertiaryContainer)
-        readonly property color m3onTertiaryContainer: root.layer(root.palette.m3onTertiaryContainer)
-        readonly property color m3error: root.layer(root.palette.m3error)
-        readonly property color m3onError: root.layer(root.palette.m3onError)
-        readonly property color m3errorContainer: root.layer(root.palette.m3errorContainer)
-        readonly property color m3onErrorContainer: root.layer(root.palette.m3onErrorContainer)
-        readonly property color m3success: root.layer(root.palette.m3success)
-        readonly property color m3onSuccess: root.layer(root.palette.m3onSuccess)
-        readonly property color m3successContainer: root.layer(root.palette.m3successContainer)
-        readonly property color m3onSuccessContainer: root.layer(root.palette.m3onSuccessContainer)
-        readonly property color m3primaryFixed: root.layer(root.palette.m3primaryFixed)
-        readonly property color m3primaryFixedDim: root.layer(root.palette.m3primaryFixedDim)
-        readonly property color m3onPrimaryFixed: root.layer(root.palette.m3onPrimaryFixed)
-        readonly property color m3onPrimaryFixedVariant: root.layer(root.palette.m3onPrimaryFixedVariant)
-        readonly property color m3secondaryFixed: root.layer(root.palette.m3secondaryFixed)
-        readonly property color m3secondaryFixedDim: root.layer(root.palette.m3secondaryFixedDim)
-        readonly property color m3onSecondaryFixed: root.layer(root.palette.m3onSecondaryFixed)
-        readonly property color m3onSecondaryFixedVariant: root.layer(root.palette.m3onSecondaryFixedVariant)
-        readonly property color m3tertiaryFixed: root.layer(root.palette.m3tertiaryFixed)
-        readonly property color m3tertiaryFixedDim: root.layer(root.palette.m3tertiaryFixedDim)
-        readonly property color m3onTertiaryFixed: root.layer(root.palette.m3onTertiaryFixed)
-        readonly property color m3onTertiaryFixedVariant: root.layer(root.palette.m3onTertiaryFixedVariant)
+        readonly property color m3inverseOnSurface: root.palette.m3inverseOnSurface
+        readonly property color m3outline: root.palette.m3outline
+        readonly property color m3outlineVariant: root.palette.m3outlineVariant
+        readonly property color m3shadow: root.palette.m3shadow
+        readonly property color m3scrim: root.palette.m3scrim
+        readonly property color m3surfaceTint: root.palette.m3surfaceTint
+        readonly property color m3primary: root.palette.m3primary
+        readonly property color m3onPrimary: root.palette.m3onPrimary
+        readonly property color m3primaryContainer: root.palette.m3primaryContainer
+        readonly property color m3onPrimaryContainer: root.palette.m3onPrimaryContainer
+        readonly property color m3inversePrimary: root.palette.m3inversePrimary
+        readonly property color m3secondary: root.palette.m3secondary
+        readonly property color m3onSecondary: root.palette.m3onSecondary
+        readonly property color m3secondaryContainer: root.palette.m3secondaryContainer
+        readonly property color m3onSecondaryContainer: root.palette.m3onSecondaryContainer
+        readonly property color m3tertiary: root.palette.m3tertiary
+        readonly property color m3onTertiary: root.palette.m3onTertiary
+        readonly property color m3tertiaryContainer: root.palette.m3tertiaryContainer
+        readonly property color m3onTertiaryContainer: root.palette.m3onTertiaryContainer
+        readonly property color m3error: root.palette.m3error
+        readonly property color m3onError: root.palette.m3onError
+        readonly property color m3errorContainer: root.palette.m3errorContainer
+        readonly property color m3onErrorContainer: root.palette.m3onErrorContainer
+        readonly property color m3success: root.palette.m3success
+        readonly property color m3onSuccess: root.palette.m3onSuccess
+        readonly property color m3successContainer: root.palette.m3successContainer
+        readonly property color m3onSuccessContainer: root.palette.m3onSuccessContainer
+        readonly property color m3primaryFixed: root.palette.m3primaryFixed
+        readonly property color m3primaryFixedDim: root.palette.m3primaryFixedDim
+        readonly property color m3onPrimaryFixed: root.palette.m3onPrimaryFixed
+        readonly property color m3onPrimaryFixedVariant: root.palette.m3onPrimaryFixedVariant
+        readonly property color m3secondaryFixed: root.palette.m3secondaryFixed
+        readonly property color m3secondaryFixedDim: root.palette.m3secondaryFixedDim
+        readonly property color m3onSecondaryFixed: root.palette.m3onSecondaryFixed
+        readonly property color m3onSecondaryFixedVariant: root.palette.m3onSecondaryFixedVariant
+        readonly property color m3tertiaryFixed: root.palette.m3tertiaryFixed
+        readonly property color m3tertiaryFixedDim: root.palette.m3tertiaryFixedDim
+        readonly property color m3onTertiaryFixed: root.palette.m3onTertiaryFixed
+        readonly property color m3onTertiaryFixedVariant: root.palette.m3onTertiaryFixedVariant
     }
 
     component M3Palette: QtObject {

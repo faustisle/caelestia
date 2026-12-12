@@ -28,6 +28,8 @@ Singleton {
             morph: true,
             palette: "material",
             acrylic: false,
+            tintBase: 0.85,
+            tintLayers: 0.4,
             border: 0,
             shadow: 0.7,
             shadowBlur: 15,
@@ -49,6 +51,8 @@ Singleton {
             morph: false,
             palette: "fluent",
             acrylic: false,
+            tintBase: 0.6,
+            tintLayers: 0.4,
             border: 1,
             shadow: 0.28,
             shadowBlur: 28,
@@ -182,9 +186,17 @@ Singleton {
         GlobalConfig.border.smoothing = theme.borderSmoothing ?? base.borderSmoothing;
 
         const acrylic = theme.acrylic && theme.transparency;
-        GlobalConfig.appearance.transparency.enabled = acrylic ? true : base.transparencyEnabled;
-        GlobalConfig.appearance.transparency.base = acrylic ? theme.transparency.base : base.tintBase;
-        GlobalConfig.appearance.transparency.layers = acrylic ? theme.transparency.layers : base.tintLayers;
+
+        if (acrylic) {
+            GlobalConfig.appearance.transparency.enabled = true;
+            GlobalConfig.appearance.transparency.base = theme.transparency.base;
+            GlobalConfig.appearance.transparency.layers = theme.transparency.layers;
+        } else {
+            // Themes choose the tint, but the user owns the on/off toggle.
+            // Applying a style must not silently disable transparency.
+            GlobalConfig.appearance.transparency.base = theme.tintBase ?? base.tintBase;
+            GlobalConfig.appearance.transparency.layers = theme.tintLayers ?? base.tintLayers;
+        }
 
         root.applyFonts(theme, base);
         Colours.style = theme.palette;
