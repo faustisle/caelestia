@@ -65,6 +65,8 @@ Item {
         }
 
         SessionBar {
+            id: sessionBar
+
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: Math.round(Tokens.padding.large * root.uiScale)

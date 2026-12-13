@@ -40,15 +40,13 @@ StyledRect {
     implicitWidth: row.implicitWidth + Tokens.padding.small * 2 * root.uiScale
     implicitHeight: row.implicitHeight + Tokens.padding.small * 2 * root.uiScale
     radius: Tokens.rounding.full
-    color: Colours.tPalette.m3surfaceContainer
-    border.width: Theme.borderWidth
-    border.color: Theme.borderColour
+    color: "transparent"
 
     RowLayout {
         id: row
 
         anchors.centerIn: parent
-        spacing: Tokens.spacing.extraSmall * root.uiScale
+        spacing: Tokens.spacing.medium * root.uiScale
 
         Repeater {
             model: root.actions
@@ -67,6 +65,8 @@ StyledRect {
                     anchors.fill: parent
                     radius: Tokens.rounding.full
                     color: button.danger ? Colours.palette.m3error : Colours.palette.m3onSurface
+                    hoverEnabled: false
+                    cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (!SessionManager.exec(button.modelData.command))
                             Quickshell.execDetached(button.modelData.command);
@@ -78,8 +78,8 @@ StyledRect {
 
                     anchors.centerIn: parent
                     text: button.modelData.icon
-                    color: button.danger ? Colours.palette.m3error : Colours.palette.m3onSurface
-                    fontStyle: Tokens.font.icon.builders.medium.scale(root.uiScale * 1.15).build()
+                    color: button.danger ? Colours.palette.m3error : Colours.palette.m3onSurfaceVariant
+                    fontStyle: Tokens.font.icon.builders.medium.scale(root.uiScale * 1.35).build()
                 }
             }
         }

@@ -247,31 +247,46 @@ StyledWindow {
             }
         }
 
-        PanelBg {
-            id: popoutBg
+        Item {
+            id: popoutClip
 
-            // Extra extent to prevent axis movement deformation partially detaching panel from bar.
-            // Fluent uses a standalone card, so extending it under the bar just
-            // shows its outline through the transparent panel.
-            property real extraExtent: panels.popouts.isDetached || Theme.fluent ? 0 : 0.2
-            // Once fully closed, stop merging with the bar so blob smoothing cannot leave a residual bump.
-            // Keep merging while the spring is still settling so the bounce is preserved.
-            readonly property bool fullyClosed: !panels.popouts.hasCurrent && !panels.popouts.isDetached && panels.popoutsWrapper.offsetScale >= 0.999
+            // Clip the popout background at the bar edge so its border/shadow
+            // cannot show through the translucent panel while it slides out.
+            x: Theme.fluent && !panels.popouts.isDetached && geometry.barOnLeft ? geometry.insetLeft(root.borderThickness) : 0
+            y: Theme.fluent && !panels.popouts.isDetached && geometry.barOnTop ? geometry.insetTop(root.borderThickness) : 0
+            width: root.width - x
+            height: root.height - y - (Theme.fluent && !panels.popouts.isDetached && geometry.barOnBottom ? geometry.insetBottom(root.borderThickness) : 0)
+            clip: Theme.fluent && !panels.popouts.isDetached
 
-            panel: panels.popoutsWrapper
-            deformAmount: panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1
-            mergeWithInverted: !Theme.fluent && (!fullyClosed || physicsActive)
-            squareLeft: Theme.fluent && geometry.barOnLeft
-            squareTop: Theme.fluent && geometry.barOnTop
-            squareBottom: Theme.fluent && geometry.barOnBottom
-            visible: !fullyClosed || physicsActive
-            x: panels.popoutsWrapper.x + panels.popouts.x + geometry.insetLeft(root.borderThickness) - (geometry.horizontal ? 0 : panels.popouts.width * extraExtent)
-            y: panels.popoutsWrapper.y + panels.popouts.y + geometry.insetTop(root.borderThickness) - (geometry.barOnTop ? panels.popouts.height * extraExtent : 0)
-            implicitWidth: panels.popouts.width * (geometry.horizontal ? 1 : 1 + extraExtent)
-            implicitHeight: panels.popouts.height * (geometry.horizontal ? 1 + extraExtent : 1)
+            PanelBg {
+                id: popoutBg
 
-            Behavior on extraExtent {
-                Anim {}
+                // Extra extent to prevent axis movement deformation partially detaching panel from bar.
+                // Fluent uses a standalone card, so extending it under the bar just
+                // shows its outline through the transparent panel.
+                property real extraExtent: panels.popouts.isDetached || Theme.fluent ? 0 : 0.2
+                // Once fully closed, stop merging with the bar so blob smoothing cannot leave a residual bump.
+                // Keep merging while the spring is still settling so the bounce is preserved.
+                readonly property bool fullyClosed: !panels.popouts.hasCurrent && !panels.popouts.isDetached && panels.popoutsWrapper.offsetScale >= 0.999
+
+                panel: panels.popoutsWrapper
+                deformAmount: panels.popouts.isDetached ? 0.05 : panels.popouts.hasCurrent ? 0.15 : 0.1
+                mergeWithInverted: !Theme.fluent && (!fullyClosed || physicsActive)
+                squareLeft: Theme.fluent && geometry.barOnLeft
+                squareTop: Theme.fluent && geometry.barOnTop
+                squareBottom: Theme.fluent && geometry.barOnBottom
+                hideBorderLeft: Theme.fluent && geometry.barOnLeft
+                hideBorderTop: Theme.fluent && geometry.barOnTop
+                hideBorderBottom: Theme.fluent && geometry.barOnBottom
+                visible: !fullyClosed || physicsActive
+                x: panels.popoutsWrapper.x + panels.popouts.x + geometry.insetLeft(root.borderThickness) - (geometry.horizontal ? 0 : panels.popouts.width * extraExtent) - popoutClip.x
+                y: panels.popoutsWrapper.y + panels.popouts.y + geometry.insetTop(root.borderThickness) - (geometry.barOnTop ? panels.popouts.height * extraExtent : 0) - popoutClip.y
+                implicitWidth: panels.popouts.width * (geometry.horizontal ? 1 : 1 + extraExtent)
+                implicitHeight: panels.popouts.height * (geometry.horizontal ? 1 + extraExtent : 1)
+
+                Behavior on extraExtent {
+                    Anim {}
+                }
             }
         }
     }
@@ -365,12 +380,18 @@ StyledWindow {
     }
 
     component PanelBg: BlobRect {
+        id: panelRoot
+
         required property Item panel
         property real deformAmount: 0.15
         property bool squareLeft: false
         property bool squareRight: false
         property bool squareTop: false
         property bool squareBottom: false
+        property bool hideBorderLeft: false
+        property bool hideBorderRight: false
+        property bool hideBorderTop: false
+        property bool hideBorderBottom: false
 
         group: blobGroup
         x: panel.x + geometry.insetLeft(root.borderThickness)
@@ -385,17 +406,29 @@ StyledWindow {
         deformScale: (deformAmount * Config.appearance.deformScale) / 10000
         mergeWithInverted: !Theme.fluent
 
-        StyledRect {
+        Item {
             anchors.fill: parent
-            radius: parent.radius
-            topLeftRadius: parent.topLeftRadius
-            topRightRadius: parent.topRightRadius
-            bottomLeftRadius: parent.bottomLeftRadius
-            bottomRightRadius: parent.bottomRightRadius
-            color: "transparent"
-            border.width: Theme.borderWidth
-            border.color: Theme.borderColour
-            visible: Theme.borderWidth > 0
+            anchors.leftMargin: panelRoot.hideBorderLeft ? Theme.borderWidth : 0
+            anchors.rightMargin: panelRoot.hideBorderRight ? Theme.borderWidth : 0
+            anchors.topMargin: panelRoot.hideBorderTop ? Theme.borderWidth : 0
+            anchors.bottomMargin: panelRoot.hideBorderBottom ? Theme.borderWidth : 0
+            clip: true
+
+            StyledRect {
+                x: panelRoot.hideBorderLeft ? -Theme.borderWidth : 0
+                y: panelRoot.hideBorderTop ? -Theme.borderWidth : 0
+                width: parent.width + (panelRoot.hideBorderLeft ? Theme.borderWidth : 0) + (panelRoot.hideBorderRight ? Theme.borderWidth : 0)
+                height: parent.height + (panelRoot.hideBorderTop ? Theme.borderWidth : 0) + (panelRoot.hideBorderBottom ? Theme.borderWidth : 0)
+                radius: panelRoot.radius
+                topLeftRadius: panelRoot.topLeftRadius
+                topRightRadius: panelRoot.topRightRadius
+                bottomLeftRadius: panelRoot.bottomLeftRadius
+                bottomRightRadius: panelRoot.bottomRightRadius
+                color: "transparent"
+                border.width: Theme.borderWidth
+                border.color: Theme.borderColour
+                visible: Theme.borderWidth > 0
+            }
         }
     }
 }
