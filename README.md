@@ -111,6 +111,95 @@ Build dependencies:
 - `wayland` (provides `wayland-scanner` for the night-light helper)
 - `git`
 
+The shell targets Hyprland. It is not included in the dependency commands below, so install/configure it separately if you do not already have it.
+
+#### Arch Linux
+
+Official repository packages:
+
+```sh
+sudo pacman -S --needed base-devel cmake ninja git pkgconf wayland \
+    qt6-base qt6-declarative qt6-imageformats qt6-multimedia qt6-shadertools \
+    ddcutil brightnessctl networkmanager lm_sensors libpipewire \
+    power-profiles-daemon python bash \
+    ttf-material-symbols-variable ttf-cascadia-code-nerd \
+    papirus-icon-theme gtk-update-icon-cache
+```
+
+`hyprland` is available in `extra` if you need it.
+
+These packages are not in the official repositories; install them from the AUR with an AUR helper (for example `paru -S --needed ...` or `yay -S --needed ...`), or clone their PKGBUILDs and run `makepkg -si`:
+
+- `quickshell-git` — the fork targets Quickshell git; the official `quickshell` package is the tagged release and conflicts with `quickshell-git`.
+- `qt6-m3shapes-git` — [m3shapes](https://github.com/soramanew/m3shapes).
+- `caelestia-cli` — or `caelestia-cli-git` for the latest commits.
+- `ttf-rubik-vf` — variable Rubik font.
+
+The optional [Nordic](https://github.com/EliverLara/Nordic) folder theme is not packaged; install it into `~/.icons` manually.
+
+#### Void Linux
+
+```sh
+sudo xbps-install -S base-devel cmake ninja git wayland-devel \
+    qt6-base qt6-declarative qt6-imageformats qt6-multimedia qt6-shadertools \
+    qt6-base-devel qt6-declarative-devel qt6-multimedia-devel qt6-shadertools-devel \
+    ddcutil brightnessctl NetworkManager lm_sensors libsensors-devel \
+    libpipewire pipewire-devel power-profiles-daemon python3 bash \
+    papirus-icon-theme gtk-update-icon-cache
+```
+
+Notes (the packages below are not in Void's main repositories; build them from source, package them with xbps-src, or use a third-party xbps repository):
+
+- `quickshell` — Void packages 0.3.2 (`quickshell`). The fork expects the git version; if 0.3.2 is not new enough, build Quickshell from source (or add an xbps-src template). There is no standard separate Void repository for it.
+- `qt6-m3shapes-git` — not packaged; build [m3shapes](https://github.com/soramanew/m3shapes) from source with CMake and install it system-wide.
+- `caelestia-cli` — not packaged; build it from source using the [CLI README](https://github.com/caelestia-dots/cli):
+  ```sh
+  sudo xbps-install -S python3-build python3-installer hatchling hatch-vcs
+  git clone https://github.com/caelestia-dots/cli.git
+  cd cli
+  python3 -m build --wheel
+  sudo python3 -m installer dist/*.whl
+  ```
+- `ttf-material-symbols-variable` — not packaged. Download the Material Symbols variable fonts (`MaterialSymbolsOutlined*.ttf`, `MaterialSymbolsRounded*.ttf`) from Google's [material-design-icons](https://github.com/google/material-design-icons) `variablefont` directory into `~/.local/share/fonts` and run `fc-cache -f`. Void's `ttf-material-icons` / `font-material-design-icons-ttf` are Material Icons, not Material Symbols.
+- `ttf-rubik-vf` — not packaged. Install the Rubik variable font from [googlefonts/rubik](https://github.com/googlefonts/rubik) or Google Fonts into `~/.local/share/fonts` and run `fc-cache -f`.
+- `ttf-cascadia-code-nerd` — there is no standalone package. `nerd-fonts-ttf` is the full Nerd Fonts TTF bundle and includes it, or download just Cascadia Code Nerd Font from the [Nerd Fonts releases](https://github.com/ryanoasis/nerd-fonts/releases).
+- `hyprland` — not in Void's main repository; build it from source or use your own compositor/third-party repository.
+- The optional Nordic folder theme is not packaged; install it into `~/.icons` manually.
+
+#### Fedora
+
+```sh
+sudo dnf install --best \
+    gcc-c++ make pkgconf-pkg-config cmake ninja-build git wayland-devel \
+    qt6-qtbase qt6-qtdeclarative qt6-qtimageformats qt6-qtmultimedia qt6-qtshadertools \
+    qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtmultimedia-devel qt6-qtshadertools-devel \
+    ddcutil brightnessctl NetworkManager lm_sensors lm_sensors-devel \
+    pipewire pipewire-devel power-profiles-daemon python3 bash \
+    papirus-icon-theme gtk-update-icon-cache google-rubik-fonts cascadia-code-nf-fonts
+```
+
+Notes:
+
+- `quickshell` — Fedora's `quickshell` package is an older 0.2.1 snapshot. The fork expects the git version; build Quickshell from source or use a COPR that tracks newer commits.
+- `qt6-m3shapes-git` — not packaged; build [m3shapes](https://github.com/soramanew/m3shapes) from source with CMake, or package it in a COPR.
+- `caelestia-cli` — not packaged; build it from source using the [CLI README](https://github.com/caelestia-dots/cli):
+  ```sh
+  sudo dnf install python3-build python3-installer python3-hatchling python3-hatch-vcs
+  git clone https://github.com/caelestia-dots/cli.git
+  cd cli
+  python3 -m build --wheel
+  sudo python3 -m installer dist/*.whl
+  ```
+- `material-symbols-variable` — not in Fedora. `material-icons-fonts` provides Material Icons, not Material Symbols. Download the Material Symbols variable fonts (`MaterialSymbolsOutlined*.ttf`, `MaterialSymbolsRounded*.ttf`) from Google's [material-design-icons](https://github.com/google/material-design-icons) `variablefont` directory into `~/.local/share/fonts` and run `fc-cache -f` (or package them in a COPR).
+- `hyprland` — not in Fedora's main repositories. The [solopasha/hyprland](https://copr.fedorainfracloud.org/coprs/solopasha/hyprland/) COPR provides it:
+  ```sh
+  sudo dnf copr enable solopasha/hyprland
+  sudo dnf install hyprland
+  ```
+- The optional Nordic folder theme is not packaged; install it into `~/.icons` manually.
+
+`caelestia-cli` has its own runtime dependencies (Python Pillow/materialyoucolor, libnotify, grim, slurp, swappy, wl-clipboard, cliphist, fuzzel, ffmpeg, etc.); see its [README](https://github.com/caelestia-dots/cli) for the full list. On Void and Fedora, some of these (for example `materialyoucolor`, `dart-sass`, and `gpu-screen-recorder`) are not in the main repositories and may need pip, a COPR, or manual installation. On Fedora, full `ffmpeg` is available from RPM Fusion.
+
 > [!IMPORTANT]
 > The commands below assume `$XDG_CONFIG_HOME` is set. If it is unset,
 > substitute the path to your config folder (typically `~/.config`).
